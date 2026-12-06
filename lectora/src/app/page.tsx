@@ -71,6 +71,9 @@ export default function Home() {
         const { data, error: authError } = await supabase.auth.signUp({
           email,
           password,
+          options: {
+            emailRedirectTo: window.location.origin,
+          },
         });
         if (authError) throw authError;
         setNotice(
