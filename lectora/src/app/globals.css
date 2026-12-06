@@ -117,6 +117,10 @@ h1 span { color: #5374db; }
 }
 
 .loading-mark { display: flex; align-items: center; gap: 12px; color: #63708a; font-size: 13px; }
+.config-card { width: min(100%, 460px); padding: 34px; border: 1px solid #e3e8f1; border-radius: 18px; background: white; box-shadow: 0 20px 55px #15254918; }
+.config-card h1 { margin: 22px 0 10px; font-size: 28px; letter-spacing: -.8px; }
+.config-card p { color: #68758c; font-size: 13px; line-height: 1.75; }
+.config-card code { padding: 2px 5px; border-radius: 4px; color: #23428a; background: #f0f3fc; font-size: 11px; }
 .library-page { min-height: 100svh; background: #f6f8fb; }
 .library-header { height: 72px; display: flex; align-items: center; gap: 54px; padding: 0 max(28px, calc((100vw - 1180px) / 2)); border-bottom: 1px solid #e5eaf2; background: white; }
 .library-nav { flex: 1; height: 100%; display: flex; align-items: center; }

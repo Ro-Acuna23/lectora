@@ -30,22 +30,31 @@ export default function Home() {
   const [error, setError] = useState("");
   const [session, setSession] = useState<{ userId: string; email: string } | null>(null);
   const [checkingSession, setCheckingSession] = useState(true);
+  const [configurationError, setConfigurationError] = useState(false);
   const reduceMotion = useReducedMotion();
 
   useEffect(() => {
-    const supabase = getSupabaseBrowserClient();
-    supabase.auth.getSession().then(({ data }: { data: { session: Session | null } }) => {
-      const user = data.session?.user;
-      if (user) setSession({ userId: user.id, email: user.email ?? "" });
+    let unsubscribe: (() => void) | undefined;
+    try {
+      const supabase = getSupabaseBrowserClient();
+      supabase.auth.getSession().then(({ data }: { data: { session: Session | null } }) => {
+        const user = data.session?.user;
+        if (user) setSession({ userId: user.id, email: user.email ?? "" });
+        setCheckingSession(false);
+      }).catch(() => setCheckingSession(false));
+      const { data: listener } = supabase.auth.onAuthStateChange((_event: AuthChangeEvent, nextSession: Session | null) => {
+        const user = nextSession?.user;
+        setSession(user ? { userId: user.id, email: user.email ?? "" } : null);
+      });
+      unsubscribe = () => listener.subscription.unsubscribe();
+    } catch {
+      setConfigurationError(true);
       setCheckingSession(false);
-    }).catch(() => setCheckingSession(false));
-    const { data: listener } = supabase.auth.onAuthStateChange((_event: AuthChangeEvent, nextSession: Session | null) => {
-      const user = nextSession?.user;
-      setSession(user ? { userId: user.id, email: user.email ?? "" } : null);
-    });
-    return () => listener.subscription.unsubscribe();
+    }
+    return () => unsubscribe?.();
   }, []);
 
+  if (configurationError) return <main className="auth-page"><section className="config-card"><span className="wordmark-icon"><BookOpen size={19} /></span><h1>Falta conectar Supabase</h1><p>Agrega <code>NEXT_PUBLIC_SUPABASE_URL</code> y <code>NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code> en las variables de entorno de Vercel y vuelve a desplegar.</p></section></main>;
   if (checkingSession) return <main className="auth-page"><div className="loading-mark"><span className="wordmark-icon"><BookOpen size={19} /></span> Cargando Lectora…</div></main>;
   if (session) return <LibraryDashboard userId={session.userId} email={session.email} onSignOut={() => { void getSupabaseBrowserClient().auth.signOut(); }} />;
 
