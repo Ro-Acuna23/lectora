@@ -7,6 +7,14 @@ import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 type LibraryBook = { id: string; title: string; file_name: string; file_type: "epub" | "pdf"; file_size: number; storage_path: string; created_at: string };
 type Profile = { display_name: string | null; avatar_path: string | null };
 
+function getErrorMessage(cause: unknown, fallback: string) {
+  if (cause instanceof Error) return cause.message;
+  if (typeof cause === "object" && cause !== null && "message" in cause && typeof cause.message === "string") {
+    return cause.message;
+  }
+  return fallback;
+}
+
 export function LibraryDashboard({ userId, email, onSignOut }: { userId: string; email: string; onSignOut: () => void }) {
   const [books, setBooks] = useState<LibraryBook[]>([]);
   const [profile, setProfile] = useState<Profile>({ display_name: null, avatar_path: null });
@@ -63,7 +71,7 @@ export function LibraryDashboard({ userId, email, onSignOut }: { userId: string;
       }
       await loadLibrary();
       setMessage("Libro agregado a tu biblioteca.");
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "No se pudo subir el libro."); }
+    } catch (cause) { setError(getErrorMessage(cause, "No se pudo subir el libro.")); }
     finally { setBusy(false); }
   }
 
