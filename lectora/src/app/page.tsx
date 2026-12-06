@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { LibraryDashboard } from "@/components/library-dashboard";
+import type { AuthChangeEvent, Session } from "@supabase/supabase-js";
 
 type AuthMode = "signin" | "signup";
 
@@ -33,12 +34,12 @@ export default function Home() {
 
   useEffect(() => {
     const supabase = getSupabaseBrowserClient();
-    supabase.auth.getSession().then(({ data }) => {
+    supabase.auth.getSession().then(({ data }: { data: { session: Session | null } }) => {
       const user = data.session?.user;
       if (user) setSession({ userId: user.id, email: user.email ?? "" });
       setCheckingSession(false);
     }).catch(() => setCheckingSession(false));
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((_event: AuthChangeEvent, nextSession: Session | null) => {
       const user = nextSession?.user;
       setSession(user ? { userId: user.id, email: user.email ?? "" } : null);
     });
